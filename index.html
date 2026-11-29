@@ -422,7 +422,7 @@
   var I18N = {
     ru: {
       catalog: 'Каталог', search: 'Декор или артикул', filters: 'Фильтры',
-      allF: 'Все заводы', allC: 'Все коллекции', allO: 'Любой цвет', allT: 'Любой декор', fF: 'Завод', fP: 'Толщина', fT: 'Декор', fO: 'Цвет', any: 'Любая', all: 'Все', instock: 'В наличии', lowF: 'Мало',
+      allF: 'Все заводы', allC: 'Все коллекции', allO: 'Любой цвет', allT: 'Любой декор', fF: 'Завод', fP: 'Толщина', fT: 'Декор', fS: 'Стиль', allS: 'Любой стиль', fO: 'Цвет', any: 'Любая', all: 'Все', instock: 'В наличии', lowF: 'Мало',
       low: 'мало', inst: 'в наличии', out: 'нет в наличии', order: 'под заказ',
       na: 'уточните остаток', m2: 'м²', pcs: 'шт', none: 'Ничего не найдено', noPhoto: 'фото нет',
       art: 'арт.', factory: 'Завод', collection: 'Коллекция', thickness: 'Толщина',
@@ -435,7 +435,7 @@
     },
     uz: {
       catalog: 'Katalog', search: 'Dekor yoki artikul', filters: 'Filtrlar',
-      allF: 'Barcha zavodlar', allC: 'Barcha kolleksiyalar', allO: 'Istalgan rang', allT: 'Istalgan dekor', fF: 'Zavod', fP: 'Qalinlik', fT: 'Dekor', fO: 'Rang', any: 'Istalgani', all: 'Barchasi', instock: 'Mavjud', lowF: 'Kam',
+      allF: 'Barcha zavodlar', allC: 'Barcha kolleksiyalar', allO: 'Istalgan rang', allT: 'Istalgan dekor', fF: 'Zavod', fP: 'Qalinlik', fT: 'Dekor', fS: 'Uslub', allS: 'Istalgan uslub', fO: 'Rang', any: 'Istalgani', all: 'Barchasi', instock: 'Mavjud', lowF: 'Kam',
       low: 'kam', inst: 'mavjud', out: 'mavjud emas', order: 'buyurtma asosida',
       na: 'qoldiqni aniqlang', m2: 'm²', pcs: 'dona', none: 'Hech narsa topilmadi', noPhoto: 'foto yo‘q',
       art: 'art.', factory: 'Zavod', collection: 'Kolleksiya', thickness: 'Qalinlik',
@@ -448,7 +448,7 @@
     },
     en: {
       catalog: 'Catalog', search: 'Decor or item no.', filters: 'Filters',
-      allF: 'All factories', allC: 'All collections', allO: 'Any colour', allT: 'Any decor', fF: 'Factory', fP: 'Thickness', fT: 'Decor', fO: 'Colour', any: 'Any', all: 'All', instock: 'In stock', lowF: 'Low',
+      allF: 'All factories', allC: 'All collections', allO: 'Any colour', allT: 'Any decor', fF: 'Factory', fP: 'Thickness', fT: 'Decor', fS: 'Style', allS: 'Any style', fO: 'Colour', any: 'Any', all: 'All', instock: 'In stock', lowF: 'Low',
       low: 'low', inst: 'in stock', out: 'out of stock', order: 'on request',
       na: 'check stock', m2: 'm²', pcs: 'pcs', none: 'Nothing found', noPhoto: 'no photo',
       art: 'no.', factory: 'Factory', collection: 'Collection', thickness: 'Thickness',
@@ -781,6 +781,15 @@
          + '</article>';
   }
 
+  // Случайное место карточки и группы; новое при каждом входе в раздел (см. enterCat),
+  // а при фильтрах и подгрузке — то же, чтобы сетка не прыгала.
+  var RND_IT = new WeakMap(), RND_G = {};
+  function rnd(x){
+    if (typeof x === 'string') return RND_G[x] === undefined ? (RND_G[x] = Math.random()) : RND_G[x];
+    if (!RND_IT.has(x)) RND_IT.set(x, Math.random());
+    return RND_IT.get(x);
+  }
+
   function render(reset){
     if (reset !== false) limit = BATCH;
     REG.length = 0;
@@ -790,13 +799,16 @@
     var byF = cat.filter(function(it){ return state.f === 'all' || it.f === state.f; });
     var colls = state.f === 'all' ? [] :
       uniq(byF.filter(function(it){ return it.c && it.c !== it.p && it.c !== it.k; }), 'c');
+    // Двери: в колонке «Толщина и класс» — покрытие и толщина («Полипропилен · 36 мм»), это подпись
+    // на карточке, а не фильтр; в «Тип декора» — стиль (Классика / Неоклассика / Минимализм).
+    var isDoor = /двер/i.test(state.cat || '');
     var lists = {
       f: uniq(cat, 'f'),
-      p: uniq(byF, 'p'),
+      p: isDoor ? [] : uniq(byF, 'p'),
       t: uniq(byF.map(function(it){ return { v: typeOf(it) }; }), 'v'),
       o: uniq(byF.map(function(it){ return { v: colorOf(it) }; }), 'v'),
     };
-    var labels = { f: [T().fF, T().allF], p: [T().fP, T().any], t: [T().fT, T().allT], o: [T().fO, T().allO] };
+    var labels = { f: [T().fF, T().allF], p: [T().fP, T().any], t: isDoor ? [T().fS, T().allS] : [T().fT, T().allT], o: [T().fO, T().allO] };
     if (colls.indexOf(state.c) < 0) state.c = 'all';
     var html = '';
     ['f', 'p', 't', 'o'].forEach(function(k){
@@ -818,12 +830,6 @@
 
     var all = selected();
 
-    // Продвижение: позиции с большим «Приоритетом» выходят первыми и поднимают
-    // свою коллекцию в начало. Для дилера это выглядит просто порядком каталога.
-    all = all.map(function(it, i){ return [it, i]; })
-             .sort(function(a, b){ return (b[0].b || 0) - (a[0].b || 0) || a[1] - b[1]; })
-             .map(function(p){ return p[0]; });
-
     // Заголовок группы показывает общее число позиций, даже если нарисована ещё не вся.
     // Одна коллекция встречается в разных толщинах, поэтому при «Любой» ключ разворачивается.
     var specific = state.p !== "all";
@@ -832,9 +838,20 @@
     // Коллекции нет (плинтусы, фурнитура) — тогда режем только по заводу,
     // а внутри завода весь ассортимент идёт одной непрерывной сеткой.
     function keyOf(it){
-      if (it.c) return (specific || !it.p || it.p === it.c) ? it.c : it.p + " · " + it.c;
+      if (it.c) return (specific || isDoor || !it.p || it.p === it.c) ? it.c : it.p + " · " + it.c;
       return manyF ? it.f : "";
     }
+
+    // Порядок: группы и карточки внутри них перемешиваются при каждом входе в раздел,
+    // чтобы первыми не стояли всегда одни и те же. Продвижение («Приоритет») сильнее:
+    // такие позиции выходят первыми и поднимают свою группу в начало.
+    var gTop = {};
+    all.forEach(function(it){ var k = keyOf(it); gTop[k] = Math.max(gTop[k] || 0, it.b || 0); });
+    all = all.slice().sort(function(a, b){
+      var ka = keyOf(a), kb = keyOf(b);
+      return (gTop[kb] - gTop[ka]) || (ka !== kb ? rnd(ka) - rnd(kb) : 0) ||
+             ((b.b || 0) - (a.b || 0)) || (rnd(a) - rnd(b));
+    });
 
     var totals = {};
     all.forEach(function(it){ var k = keyOf(it); totals[k] = (totals[k] || 0) + 1; });
@@ -1193,6 +1210,7 @@
 
   function enterCat(c){
     state.cat = c;
+    RND_IT = new WeakMap(); RND_G = {};
     state.f = 'all'; state.p = 'all'; state.c = 'all'; state.o = 'all'; state.t = 'all'; openPick = null; state.mode = 'in'; state.q = '';
     q.value = ''; clr.style.display = 'none';
     var m = document.getElementById('modes');
