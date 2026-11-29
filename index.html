@@ -172,8 +172,8 @@
   .fbtn .cnt.on{display:inline-block}
 
   #filters[hidden]{display:none}
-  /* Четыре главные кнопки в одну строку; варианты — лентой под ними, листаются пальцем */
-  .pickers{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+  /* Главные кнопки фильтров; если не влезают в строку (у дверей их шесть) — переносятся, а не прячутся за край */
+  .pickers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .pickers::-webkit-scrollbar,.opts::-webkit-scrollbar{display:none}
   .pick{
     flex:0 0 auto;display:flex;align-items:center;gap:5px;max-width:62vw;
@@ -415,14 +415,14 @@
   var DATA = [], NUMBERS = false, MINSTOCK = 1, BATCH = 24, HIDEOUT = false;
   var OUTLABEL = 'нет в наличии';
   var FOOTNOTE = '';                      // строка внизу; приходит из настроек
-  var state = { cat: null, f: 'all', p: 'all', c: 'all', o: 'all', t: 'all', mode: 'in', q: '' };
+  var state = { cat: null, f: 'all', p: 'all', c: 'all', o: 'all', t: 'all', v: 'all', g: 'all', mode: 'in', q: '' };
   var openPick = null;                    // какая из четырёх кнопок раскрыта
 
   // ─────────── Языки ───────────
   var I18N = {
     ru: {
       catalog: 'Каталог', search: 'Декор или артикул', filters: 'Фильтры',
-      allF: 'Все заводы', allC: 'Все коллекции', allO: 'Любой цвет', allT: 'Любой декор', fF: 'Завод', fP: 'Толщина', fT: 'Декор', fS: 'Стиль', allS: 'Любой стиль', fO: 'Цвет', any: 'Любая', all: 'Все', instock: 'В наличии', lowF: 'Мало',
+      allF: 'Все заводы', allC: 'Все коллекции', allO: 'Любой цвет', allT: 'Любой декор', fF: 'Завод', fP: 'Толщина', fT: 'Декор', fS: 'Тип', allS: 'Любой тип', fV: 'Покрытие', allV: 'Любое покрытие', fG: 'Стекло', allG: 'Любая', gYes: 'Со стеклом', gNo: 'Глухая', fO: 'Цвет', any: 'Любая', all: 'Все', instock: 'В наличии', lowF: 'Мало',
       low: 'мало', inst: 'в наличии', out: 'нет в наличии', order: 'под заказ',
       na: 'уточните остаток', m2: 'м²', pcs: 'шт', none: 'Ничего не найдено', noPhoto: 'фото нет',
       art: 'арт.', factory: 'Завод', collection: 'Коллекция', thickness: 'Толщина',
@@ -435,7 +435,7 @@
     },
     uz: {
       catalog: 'Katalog', search: 'Dekor yoki artikul', filters: 'Filtrlar',
-      allF: 'Barcha zavodlar', allC: 'Barcha kolleksiyalar', allO: 'Istalgan rang', allT: 'Istalgan dekor', fF: 'Zavod', fP: 'Qalinlik', fT: 'Dekor', fS: 'Uslub', allS: 'Istalgan uslub', fO: 'Rang', any: 'Istalgani', all: 'Barchasi', instock: 'Mavjud', lowF: 'Kam',
+      allF: 'Barcha zavodlar', allC: 'Barcha kolleksiyalar', allO: 'Istalgan rang', allT: 'Istalgan dekor', fF: 'Zavod', fP: 'Qalinlik', fT: 'Dekor', fS: 'Turi', allS: 'Istalgan tur', fV: 'Qoplama', allV: 'Istalgan qoplama', fG: 'Oyna', allG: 'Istalgan', gYes: 'Oynali', gNo: 'Oynasiz', fO: 'Rang', any: 'Istalgani', all: 'Barchasi', instock: 'Mavjud', lowF: 'Kam',
       low: 'kam', inst: 'mavjud', out: 'mavjud emas', order: 'buyurtma asosida',
       na: 'qoldiqni aniqlang', m2: 'm²', pcs: 'dona', none: 'Hech narsa topilmadi', noPhoto: 'foto yo‘q',
       art: 'art.', factory: 'Zavod', collection: 'Kolleksiya', thickness: 'Qalinlik',
@@ -448,7 +448,7 @@
     },
     en: {
       catalog: 'Catalog', search: 'Decor or item no.', filters: 'Filters',
-      allF: 'All factories', allC: 'All collections', allO: 'Any colour', allT: 'Any decor', fF: 'Factory', fP: 'Thickness', fT: 'Decor', fS: 'Style', allS: 'Any style', fO: 'Colour', any: 'Any', all: 'All', instock: 'In stock', lowF: 'Low',
+      allF: 'All factories', allC: 'All collections', allO: 'Any colour', allT: 'Any decor', fF: 'Factory', fP: 'Thickness', fT: 'Decor', fS: 'Type', allS: 'Any type', fV: 'Finish', allV: 'Any finish', fG: 'Glass', allG: 'Any', gYes: 'With glass', gNo: 'Solid', fO: 'Colour', any: 'Any', all: 'All', instock: 'In stock', lowF: 'Low',
       low: 'low', inst: 'in stock', out: 'out of stock', order: 'on request',
       na: 'check stock', m2: 'm²', pcs: 'pcs', none: 'Nothing found', noPhoto: 'no photo',
       art: 'no.', factory: 'Factory', collection: 'Collection', thickness: 'Thickness',
@@ -585,7 +585,7 @@
   ftog.addEventListener('click', function(){ setFilters(panel.hidden); });
 
   function updateCount(){
-    var n = (state.f !== 'all') + (state.p !== 'all') + (state.c !== 'all') + (state.o !== 'all') + (state.t !== 'all') + (state.mode !== 'in');
+    var n = (state.f !== 'all') + (state.p !== 'all') + (state.c !== 'all') + (state.o !== 'all') + (state.t !== 'all') + (state.v !== 'all') + (state.g !== 'all') + (state.mode !== 'in');
     var el = document.getElementById('fcount');
     el.textContent = n || '';
     el.classList.toggle('on', n > 0);
@@ -740,13 +740,43 @@
     return DATA.filter(function(it){ return !state.cat || (it.k || '') === state.cat; });
   }
 
+  // ═══ Двери: у фильтров свои значения ═══
+  // «Толщина и класс» у дверей = «Полипропилен · 36 мм»: покрытие — отдельный фильтр,
+  // толщина — из колонки «Толщина»; стекло — по названию модели (ПО, сатинато, Crystal…).
+  function isDoorIt(it){ return /двер/i.test(it.k || ''); }
+  var GLASS = /(^|[\s(])ПО([\s)]|$)|стекл|сатинато|зеркал|лакобель|crystal|сrystal|black star|milling/i;
+  function fval(k, it){
+    var door = isDoorIt(it);
+    if (k === 'f') return it.f;
+    if (k === 'o') return colorOf(it);
+    if (k === 't') return typeOf(it);
+    if (k === 'p') return door ? ((it.s && it.s.th) ? it.s.th + ' мм' : '') : it.p;
+    if (k === 'v') return door && it.p ? String(it.p).split(' · ')[0] : '';
+    if (k === 'g') return door ? (GLASS.test(it.d || '') ? T().gYes : T().gNo) : '';
+    return '';
+  }
+  var COLOR_ORDER = ['Белый', 'Бежевый', 'Серый', 'Графит', 'Коричневый', 'Под дерево', 'Цветной', 'Под покраску'];
+  var TYPE_ORDER  = ['Классика', 'Неоклассика', 'Минимализм', 'Скрытая'];
+  function vals(items, k){
+    var out = uniq(items.map(function(it){ return { v: fval(k, it) }; }), 'v');
+    var ord = k === 'o' ? COLOR_ORDER : k === 't' ? TYPE_ORDER : null;
+    if (k === 'p' && items.length && isDoorIt(items[0])) return out.sort(function(a, b){ return parseFloat(a) - parseFloat(b); });
+    if (ord) out.sort(function(a, b){
+      var x = ord.indexOf(a), y = ord.indexOf(b);
+      return (x < 0 ? 99 : x) - (y < 0 ? 99 : y);
+    });
+    return out;
+  }
+
   function selected(){
     return inCat().filter(function(it){
       if (state.f !== 'all' && it.f !== state.f) return false;
-      if (state.p !== 'all' && it.p !== state.p) return false;
+      if (state.p !== 'all' && fval('p', it) !== state.p) return false;
       if (state.c !== 'all' && it.c !== state.c) return false;
       if (state.o !== 'all' && colorOf(it) !== state.o) return false;
       if (state.t !== 'all' && typeOf(it) !== state.t) return false;
+      if (state.v !== 'all' && fval('v', it) !== state.v) return false;
+      if (state.g !== 'all' && fval('g', it) !== state.g) return false;
       if (state.mode === 'in' && !state.q && it.q !== null && !isNaN(it.q) && it.q < MINSTOCK) return false;  // «нет в наличии» видно по кнопке «Все» или при поиске
       if (state.mode === 'low' && !(inStock(it) && it.q < it.w)) return false;
       if (state.q) {
@@ -799,19 +829,15 @@
     var byF = cat.filter(function(it){ return state.f === 'all' || it.f === state.f; });
     var colls = state.f === 'all' ? [] :
       uniq(byF.filter(function(it){ return it.c && it.c !== it.p && it.c !== it.k; }), 'c');
-    // Двери: в колонке «Толщина и класс» — покрытие и толщина («Полипропилен · 36 мм»), это подпись
-    // на карточке, а не фильтр; в «Тип декора» — стиль (Классика / Неоклассика / Минимализм).
+    // Двери: Завод · Тип (Классика / Неоклассика / Минимализм / Скрытая) · Покрытие · Цвет · Стекло · Толщина.
+    // «Толщина и класс» у них — подпись на карточке («Полипропилен · 36 мм»); см. fval.
     var isDoor = /двер/i.test(state.cat || '');
-    var lists = {
-      f: uniq(cat, 'f'),
-      p: isDoor ? [] : uniq(byF, 'p'),
-      t: uniq(byF.map(function(it){ return { v: typeOf(it) }; }), 'v'),
-      o: uniq(byF.map(function(it){ return { v: colorOf(it) }; }), 'v'),
-    };
-    var labels = { f: [T().fF, T().allF], p: [T().fP, T().any], t: isDoor ? [T().fS, T().allS] : [T().fT, T().allT], o: [T().fO, T().allO] };
+    var lists = { f: uniq(cat, 'f'), p: vals(byF, 'p'), t: vals(byF, 't'), o: vals(byF, 'o'), v: vals(byF, 'v'), g: vals(byF, 'g') };
+    var labels = { f: [T().fF, T().allF], p: [T().fP, T().any], t: isDoor ? [T().fS, T().allS] : [T().fT, T().allT], o: [T().fO, T().allO],
+                   v: [T().fV, T().allV], g: [T().fG, T().allG] };
     if (colls.indexOf(state.c) < 0) state.c = 'all';
     var html = '';
-    ['f', 'p', 't', 'o'].forEach(function(k){
+    (isDoor ? ['f', 't', 'v', 'o', 'g', 'p'] : ['f', 'p', 't', 'o', 'v', 'g']).forEach(function(k){
       var vals = lists[k];
       if (state[k] !== 'all' && vals.indexOf(state[k]) < 0) state[k] = 'all';
       if (vals.length < 2) { if (openPick === k) openPick = null; return; }   // выбирать не из чего — кнопки нет
@@ -1211,7 +1237,7 @@
   function enterCat(c){
     state.cat = c;
     RND_IT = new WeakMap(); RND_G = {};
-    state.f = 'all'; state.p = 'all'; state.c = 'all'; state.o = 'all'; state.t = 'all'; openPick = null; state.mode = 'in'; state.q = '';
+    state.f = 'all'; state.p = 'all'; state.c = 'all'; state.o = 'all'; state.t = 'all'; state.v = 'all'; state.g = 'all'; openPick = null; state.mode = 'in'; state.q = '';
     q.value = ''; clr.style.display = 'none';
     var m = document.getElementById('modes');
     [].forEach.call(m.children, function(b){ b.setAttribute('aria-pressed', b.dataset.mode === 'in'); });
