@@ -422,7 +422,7 @@
   var I18N = {
     ru: {
       catalog: 'Каталог', search: 'Декор или артикул', filters: 'Фильтры',
-      allF: 'Все заводы', allC: 'Все коллекции', allO: 'Любой цвет', allT: 'Любой декор', fF: 'Завод', fP: 'Толщина', fT: 'Декор', fS: 'Тип', allS: 'Любой тип', fV: 'Покрытие', allV: 'Любое покрытие', fG: 'Стекло', allG: 'Любая', gYes: 'Со стеклом', gNo: 'Глухая', fO: 'Цвет', any: 'Любая', all: 'Все', instock: 'В наличии', lowF: 'Мало',
+      allF: 'Все заводы', allC: 'Все коллекции', topPick: 'Рекомендуем', allO: 'Любой цвет', allT: 'Любой декор', fF: 'Завод', fP: 'Толщина', fT: 'Декор', fS: 'Тип', allS: 'Любой тип', fV: 'Покрытие', allV: 'Любое покрытие', fG: 'Стекло', allG: 'Любая', gYes: 'Со стеклом', gNo: 'Глухая', fO: 'Цвет', any: 'Любая', all: 'Все', instock: 'В наличии', lowF: 'Мало',
       low: 'мало', inst: 'в наличии', out: 'нет в наличии', order: 'под заказ',
       na: 'уточните остаток', m2: 'м²', pcs: 'шт', none: 'Ничего не найдено', noPhoto: 'фото нет',
       art: 'арт.', factory: 'Завод', collection: 'Коллекция', thickness: 'Толщина',
@@ -435,7 +435,7 @@
     },
     uz: {
       catalog: 'Katalog', search: 'Dekor yoki artikul', filters: 'Filtrlar',
-      allF: 'Barcha zavodlar', allC: 'Barcha kolleksiyalar', allO: 'Istalgan rang', allT: 'Istalgan dekor', fF: 'Zavod', fP: 'Qalinlik', fT: 'Dekor', fS: 'Turi', allS: 'Istalgan tur', fV: 'Qoplama', allV: 'Istalgan qoplama', fG: 'Oyna', allG: 'Istalgan', gYes: 'Oynali', gNo: 'Oynasiz', fO: 'Rang', any: 'Istalgani', all: 'Barchasi', instock: 'Mavjud', lowF: 'Kam',
+      allF: 'Barcha zavodlar', allC: 'Barcha kolleksiyalar', topPick: 'Tavsiya etamiz', allO: 'Istalgan rang', allT: 'Istalgan dekor', fF: 'Zavod', fP: 'Qalinlik', fT: 'Dekor', fS: 'Turi', allS: 'Istalgan tur', fV: 'Qoplama', allV: 'Istalgan qoplama', fG: 'Oyna', allG: 'Istalgan', gYes: 'Oynali', gNo: 'Oynasiz', fO: 'Rang', any: 'Istalgani', all: 'Barchasi', instock: 'Mavjud', lowF: 'Kam',
       low: 'kam', inst: 'mavjud', out: 'mavjud emas', order: 'buyurtma asosida',
       na: 'qoldiqni aniqlang', m2: 'm²', pcs: 'dona', none: 'Hech narsa topilmadi', noPhoto: 'foto yo‘q',
       art: 'art.', factory: 'Zavod', collection: 'Kolleksiya', thickness: 'Qalinlik',
@@ -448,7 +448,7 @@
     },
     en: {
       catalog: 'Catalog', search: 'Decor or item no.', filters: 'Filters',
-      allF: 'All factories', allC: 'All collections', allO: 'Any colour', allT: 'Any decor', fF: 'Factory', fP: 'Thickness', fT: 'Decor', fS: 'Type', allS: 'Any type', fV: 'Finish', allV: 'Any finish', fG: 'Glass', allG: 'Any', gYes: 'With glass', gNo: 'Solid', fO: 'Colour', any: 'Any', all: 'All', instock: 'In stock', lowF: 'Low',
+      allF: 'All factories', allC: 'All collections', topPick: 'Recommended', allO: 'Any colour', allT: 'Any decor', fF: 'Factory', fP: 'Thickness', fT: 'Decor', fS: 'Type', allS: 'Any type', fV: 'Finish', allV: 'Any finish', fG: 'Glass', allG: 'Any', gYes: 'With glass', gNo: 'Solid', fO: 'Colour', any: 'Any', all: 'All', instock: 'In stock', lowF: 'Low',
       low: 'low', inst: 'in stock', out: 'out of stock', order: 'on request',
       na: 'check stock', m2: 'm²', pcs: 'pcs', none: 'Nothing found', noPhoto: 'no photo',
       art: 'no.', factory: 'Factory', collection: 'Collection', thickness: 'Thickness',
@@ -863,7 +863,11 @@
 
     // Коллекции нет (плинтусы, фурнитура) — тогда режем только по заводу,
     // а внутри завода весь ассортимент идёт одной непрерывной сеткой.
+    // Товары с «Приоритетом» — отдельным блоком в самом начале. Их коллекция дальше идёт
+    // на общих правах, иначе раздел всегда открывался одной и той же группой (Эггер Large Aqua).
+    var TOPK = T().topPick;
     function keyOf(it){
+      if (it.b) return TOPK;
       if (it.c) return (specific || isDoor || !it.p || it.p === it.c) ? it.c : it.p + " · " + it.c;
       return manyF ? it.f : "";
     }
