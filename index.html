@@ -866,9 +866,11 @@
     // Товары с «Приоритетом» — отдельным блоком в самом начале. Их коллекция дальше идёт
     // на общих правах, иначе раздел всегда открывался одной и той же группой (Эггер Large Aqua).
     var TOPK = T().topPick;
+    // У подложки группа — тип (для SPC, для тёплого пола, местная…), толщина — только фильтр.
+    var isUnder = /подлож/i.test(state.cat || '');
     function keyOf(it){
       if (it.b) return TOPK;
-      if (it.c) return (specific || isDoor || !it.p || it.p === it.c) ? it.c : it.p + " · " + it.c;
+      if (it.c) return (specific || isDoor || isUnder || !it.p || it.p === it.c) ? it.c : it.p + " · " + it.c;
       return manyF ? it.f : "";
     }
 
