@@ -607,9 +607,11 @@
     if (it.t) return it.t;
     if (!/ламинат|spc/i.test(it.k || '')) return '';
     var d = (it.d || '') + ' ' + (it.c || '') + ' ' + (it.p || '');
-    if (/ёлк|елк|ёлоч|елоч|herringbone|херрингбон|caravan|chevron|шеврон|veritas|gusto|pruva/i.test(d)) return 'Ёлочка';
+    // Названия владельца (01.12): Палуба, Французская ёлка (шеврон), Английская ёлка (прямоугольные планки)
+    if (/французск|chevron|шеврон|pruva|кестинкорт|уэно/i.test(d)) return 'Французская ёлка';
+    if (/ёлк|елк|ёлоч|елоч|herringbone|херрингбон|caravan|veritas|gusto/i.test(d)) return 'Английская ёлка';
     if (/мрамор|marble|бетон|камен|сланец|травертин|плит|керам|гранит|оникс|stone|concrete|mood/i.test(d)) return 'Камень и плитка';
-    return 'Доска';
+    return 'Палуба';
   }
 
   /** «Fri Jul 31 2026 …» — так приходит «7/31», если Таблица сделала из него дату. */
