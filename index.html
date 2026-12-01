@@ -229,8 +229,11 @@
     background:var(--surface);border:1px solid var(--line);border-radius:11px;
     overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);
   }
-  .shot{position:relative;aspect-ratio:3/4;background:var(--surface-2);cursor:zoom-in}
-  .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .shot{position:relative;aspect-ratio:3/4;min-height:0;overflow:hidden;background:var(--surface-2);cursor:zoom-in}
+  .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  /* двери: рамка под высокое фото полотна; любое фото (полотно или интерьер) целиком и по центру */
+  .shot.door{aspect-ratio:1/2}
+  .shot.door img{object-fit:contain;object-position:center}
   /* несколько фото у товара — значок в углу карточки */
   .multi{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;
          padding:2px 7px;font-size:11px;line-height:16px;font-variant-numeric:tabular-nums;pointer-events:none}
@@ -799,7 +802,7 @@
     REG.push(it);
     // Карточка раскрывается всегда: внутри фото, размеры и характеристики
     return '<article class="card">'
-         +   '<div class="shot" data-vi="' + (REG.length - 1) + '" tabindex="0">'
+         +   '<div class="shot' + (isDoorIt(it) ? ' door' : '') + '" data-vi="' + (REG.length - 1) + '" tabindex="0">'
          +     (it.i
                  ? '<img src="' + esc(imgUrl(it.i)) + '" alt="' + esc(it.d) + '" loading="lazy" decoding="async">'
                    + (it.g && it.g.length ? '<span class="multi">' + (it.g.length + 1) + ' фото</span>' : '')
