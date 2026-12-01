@@ -928,7 +928,9 @@
   function sizesHtml(it){
     var vs = document.getElementById('viewSizes');
     function cell(label, q){
-      var txt = label + ' — ' + (q === null ? '?' : fmt(q)) + ' ' + unitOf(it);
+      // Полотна (шт): больше 20 — просто «в наличии», 20 и меньше — точный остаток (решение владельца 01.12)
+      var many = q !== null && unitOf(it) === T().pcs && q > 20;
+      var txt = label + ' — ' + (many ? T().inst : (q === null ? '?' : fmt(q)) + ' ' + unitOf(it));
       var z   = q !== null && q < MINSTOCK;
       return '<span class="vsz' + (z ? ' z' : '') + '">' + esc(txt) + '</span>';
     }
