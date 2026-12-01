@@ -472,7 +472,7 @@ function buildCatalog_() {
       const qty = (q === undefined || q === '' || q === null) ? null : Number(q);
 
       if (qty !== null) total = (total === null ? 0 : total) + qty;
-      if (v.size) variants.push([v.size, qty]);
+      if (v.size) variants.push([v.size, qty, v.nom]);   // номенклатура — для заказов с сайта shop.maff.uz
 
       if (!img) img = imgs[key] || imgs[looseKey_(v.nom)] || (safe ? imgs[v.dig] : '') || '';
     });
@@ -524,6 +524,7 @@ function buildCatalog_() {
       u: x.unit || (variants.length && x.cat !== o.defCat ? 'шт' : ''),
       i: img || '',
     };
+    if (!variants.length && x.nom) item.n = x.nom;   // номенклатура 1С — сайт shop.maff.uz по ней заказывает
     if (x.color) item.o = x.color;      // фильтр «Цвет»
     if (x.dtype) item.t = x.dtype;      // фильтр «Тип декора»
     if (img && more.length) item.g = more.slice(0, 5);   // листание: максимум 6 фото на товар
